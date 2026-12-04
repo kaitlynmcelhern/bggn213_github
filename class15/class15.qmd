@@ -1,0 +1,146 @@
+---
+title: "Class15"
+format: pdf
+---
+nano: a very basic text editor
+
+pwd: print working directory 
+
+ls: list files and directories
+
+cd: change directory 
+
+rm: remove (i.e. delete)
+
+cp: copy files or dirs 'cp SOURCE DESTINATION'
+
+mv: move files or dirs 'mv SOURCE DESTINATION' (rename)
+
+less: view files (scrollable) q (quit/exit)
+
+```
+KEY=~/Downloads/bggn213_kaitlyn.pem
+SERVER=ubuntu@ec2-16-146-33-206.us-west-2.compute.amazonaws.com
+
+ssh -i $KEY $SERVER
+scp -i $KEY $SERVER:/home/ubuntu/work/mm-second.x.zebrafish.txt .
+```
+
+>Q1. What does the star character accomplish in gunzip *.faa.gz command here? Ask Barry, or your class neighbor, if you are not sure!
+
+The wild card character tells the command to unzip all files in the current directory that end in .faa.gz
+
+>Q2. How many sequences are in this mouse.1.protein.faa file? Hint: Try using grep to figure this out…
+
+There are 57,055 sequences in this file.
+
+> Q3. What happens if you run the above head command without the > mm-first.fa part?
+
+It will display the first 10 lines of the mouse.1.protein.faa file in the terminal window instead of saving it to a new file called mm-first.fa.
+
+>Q4. What happens if you were to use two ‘>’ symbols (i.e. >> mm-first.fa)?
+
+It would append the output to the end of the mm-first.fa file instead of overwriting it.
+
+>Q5. How would you determine how many sequences are in the mm-second.fa file?
+
+There are 95 sequences. You use the grep command to count the number of sequences in the mm-second.fa file by searching for the '>' character, which indicates the start of a new sequence. The command would be: grep -c '^>' mm-second.fa
+
+```{r}
+results <- read.delim("~/Desktop/class15/results.tsv")
+```
+
+
+> Q6. From reading your results into R how many alignments did we generate statistics for in total?
+
+
+```{r}
+res <- read.delim("~/Desktop/class15/results.tsv",
+                  header=FALSE)
+
+# Set the column names
+colnames(res) <- c("qseqid", "sseqid", "pident",
+                   "length", "mismatch", "gapopen",
+                   "qstart", "qend", "sstart",
+                   "send", "evalue", "bitscore")
+
+# Count total alignments
+nrow(res)
+```
+52447 alignments
+
+>Q7. Using the ggplot2 package make a histogram of the bitscore values. What do you notice here? Recall that larger bitscores are better. What are the 6 number summary statistics of these bitscore values?
+
+Min: 26.2    
+1st Qu: 184 
+Median: 225  
+Mean: 223.3 
+3rd Qu: 266    
+Max: 897 
+
+It seems that the distribution of bitscores is around the 200s, with a few outliers that are much higher. This suggests that most of the alignments have moderate bitscores, but there are some very strong alignments as well.
+
+```{r}
+library(ggplot2)
+
+ggplot(res, aes(x = bitscore)) +
+  geom_histogram()
+
+summary(res$bitscore)
+```
+> Q8. From a new plot determine if there is a straightforward relationship between percent identity (pident) and bitscore (bitscore) for the alignments we generated (i.e. a plot of pident vs bitscore)?
+
+```{r}
+library(ggplot2)
+
+ggplot(res, aes(x = pident, y = bitscore)) +
+  geom_point() +
+  labs(
+    title = "Percent Identity vs. Bitscore",
+    x = "Percent Identity",
+    y = "Bitscore"
+  )
+```
+
+>Q9. Finally, generate the following plot with associated trend line?
+Hint: The “alignment length” is in the length column. You could also estimate it from qend - qstart; why are these two not quite the same?
+
+Alignment lengths account for gaps in the alignment, while qend - qstart only measures the distance between the start and end positions of the query sequence. Therefore, the alignment length can be longer than qend - qstart if there are gaps in the alignment.
+
+```{r}
+ggplot(res, aes(x = length*pident, y = bitscore)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Alignment Length vs. Bitscore",
+    x = "Alignment Length",
+    y = "Bitscore"
+  )
+```
+
+>Q10. Can you generate a similar plot with -log(evalue) on the y-axis? Why do we typically work with -log values in this case? Note that an E-value of exactly 0 gives Inf here, so those points will be dropped from your plot.
+
+We use negative log values because E-values can be very small, and taking the negative log transforms them into a more manageable scale. This makes it easier to visualize and interpret the data, especially when comparing different alignments.
+
+```{r}
+ggplot(res, aes(x = length*pident, y = -log(evalue))) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Alignment Length vs. -log(E-value)",
+    x = "Alignment Length",
+    y = "-log(E-value)"
+  )
+```
+
+
+
+
+
+
+
+
+
+
+
+
