@@ -1,0 +1,333 @@
+---
+title: "Class 19: Pertussis Mini_Project"
+author: "Kaitlyn McElhern"
+format: pdf
+---
+
+## Background
+
+Pertussis (whooping cough) is a highly contagious respiratory disease caused by the bacterium *Bordetella pertussis*. It is characterized by severe coughing fits that can last for weeks and can be particularly dangerous for infants and young children. Vaccination has significantly reduced the incidence of pertussis, but outbreaks still occur, especially in areas with low vaccination coverage.
+
+
+## Case numbers from the CDC
+
+
+> Q1. Using either the archival file (pertussis.csv) or the most recent data on the NNDSS assign the CDC pertussis case number data to a data frame called cdc and use ggplot to make a plot of cases numbers over time. To this plot add a line for the introduction of the first pertussis vaccine in 1946. You can use the geom_vline() function to add this line. See example below.
+
+```{r}
+library(readr)
+cdc <- read_csv("pertussis.csv")
+head(cdc)
+```
+```{r}
+library(ggplot2)
+baseplot <- ggplot(cdc) +
+  aes(Year, Cases) +
+  geom_line() +
+  labs(title = "Pertussis Cases Over Time") +
+  scale_y_continuous(labels = scales::label_comma())+
+  geom_vline(xintercept = 1946, linetype = "dashed", color = "red")
+baseplot
+```
+>Q2. Using the ggplot geom_vline() function add lines to your previous plot for the 1992 switch to the aP vaccine (DTaP), along with the roll-out of “booster shots” in 2005 (Tdap). You can also add a line for your birthday or any other notable event that you think might be relevant. See example in the hint below. What do you notice about case numbers around these events?
+
+```{r}
+library(ggplot2)
+baseplot + geom_vline(xintercept = 1992, linetype = "solid", color = "blue") + 
+  geom_vline(xintercept = 2005, linetype = "solid", color = "green") +
+  geom_vline(xintercept = 1990, linetype = "solid", color = "purple") +
+  geom_vline(xintercept=2002, linetype='solid', color="pink")
+```
+I notice that there are significant decreases in case numbers following the introduction of the vaccines and booster shots. The lines indicate that after the introduction of the DTaP vaccine in 1992 and the Tdap booster in 2005, there is a noticeable decline in pertussis cases, suggesting that these interventions were effective in controlling the spread of the disease. 
+
+>Q3. Describe in your own words what happened after the introduction of the aP vaccine? Do you have a possible explanation for the observed trend? Discuss this with your classmates and/or instructor.
+
+There was a slow increase in the number of pertussis cases after the introduction of the aP vaccine in 1992. This could be due to several factors, including waning immunity over time, changes in the pathogen itself, or variations in vaccination coverage. It's possible that while the aP vaccine was effective initially, its protection may diminish over time, leading to increased susceptibility in the population. Additionally, if vaccination rates were not high enough, it could have allowed for outbreaks to occur.
+1. More sensitive PCR-based testing,
+2. Vaccination hesistancy
+3. Bacterial evolution (genetic changes in the bacteria that may allow it to evade the immune response triggered by the vaccine).
+
+**N.B. Key Question for the field**:
+
+[Why does aP induced protection wane faster than wP induced protection? What is missing and how can we add it back?]{.underline}
+
+## CMI-PB
+
+The CMI-PB project aims to help answer this big question by making data about the immune response to Pertussis booster (PB) shots available.
+
+The project website returns data via a JSON format API that we an read with the help of the **jsonlite** package. 
+
+I can install this package with `install.package("jsonlite")` 
+
+```{r}
+library(jsonlite)
+
+subject <- read_json("https://www.cmi-pb.org/api/v5_1/subject", simplifyVector = TRUE)
+
+head(subject, 3)
+```
+>Q4. How many aP and wP infancy vaccinated subjects are in the dataset?
+
+```{r}
+table(subject$infancy_vac)
+```
+There are 87 aP and 85 wP infancy vaccinated subjects in the dataset
+
+>Q5. How many Male and Female subjects/patients are in the dataset?
+
+```{r}
+table(subject$biological_sex)
+```
+There are 112 female and 60 male 
+
+>Q6. What is the breakdown of race and biological sex (e.g. number of Asian females, White males etc…)?
+
+```{r}
+table(subject$race, subject$biological_sex)
+```
+
+## Side-note: working with dates 
+
+```{r}
+library(lubridate)
+
+today()
+```
+
+```{r}
+today() - mdy("01-12-2002")
+```
+>Q7. Using this approach determine (i) the average age of wP individuals, (ii) the average age of aP individuals; and (iii) are they significantly different?
+
+```{r}
+library(lubridate)
+library(dplyr)
+
+subject$age <- today() - ymd(subject$year_of_birth)
+
+wp <- subject |> filter(infancy_vac == "wP")
+round( summary( time_length( wp$age, "years" ) ) )
+```
+Average age is 36
+
+```{r}
+ap <- subject |> filter(infancy_vac == "aP")
+round( summary( time_length( ap$age, "years" ) ) )
+```
+Average age is 29
+
+```{r}
+t.test( time_length( ap$age, "years" ),
+        time_length( wp$age, "years" ) )
+```
+They are significantly different because the p-value < 2.2e-16
+
+>Q8. Determine the age of all individuals at time of boost?
+
+```{r}
+int <- ymd(subject$date_of_boost) - ymd(subject$year_of_birth)
+age_at_boost <- time_length(int, "year")
+head(age_at_boost)
+age_at_boost
+```
+These are the ages of all of the individuals at the time of the boost. 
+
+>Q9. With the help of a faceted boxplot or histogram (see below), do you think these two groups are significantly different?
+
+```{r}
+ggplot(subject) +
+  aes(time_length(age, "year"),
+      fill=as.factor(infancy_vac)) +
+  geom_histogram(show.legend=FALSE) +
+  facet_wrap(vars(infancy_vac), nrow=2) +
+  xlab("Age in years")
+```
+
+```{r}
+x <- t.test(time_length( wp$age, "years" ),
+       time_length( ap$age, "years" ))
+
+x$p.value
+```
+These groups are significantly different. It is obvious with the histogram and the actual t test. 
+
+
+## Joining multiple tables 
+
+```{r}
+specimen <- read_json("https://www.cmi-pb.org/api/v5_1/specimen", simplifyVector = TRUE)
+
+head(specimen)
+```
+
+To make sense of all this data and be able to ask questions that use data from multiple database tables I need to "merge" or "join" the `subject` and `specimen` tables together.
+
+>Q10. Complete the code to join specimen and subject tables to make a new merged data frame containing all specimen records along with their associated subject details:
+
+```{r}
+library(dplyr)
+meta <- inner_join(specimen, subject)
+dim(meta)
+head(meta)
+```
+
+>Q11. Now using the same procedure join meta with titer data so we can further analyze this data in terms of time of visit aP/wP, male/female etc
+
+```{r}
+titer <- read_json("https://www.cmi-pb.org/api/v5_1/plasma_ab_titer", simplifyVector = T)
+
+abdata <- inner_join(meta, titer)
+dim(abdata)
+```
+```{r}
+head(abdata)
+```
+
+>Q12. How many specimens (i.e. entries in abdata) do we have for each isotype?
+
+```{r}
+table(abdata$isotype)
+```
+
+Above are how many entries we have for each isotype. 
+
+> Q. How many different antigens?
+
+```{r}
+table(abdata$antigen)
+```
+>Q. Make a quick boxplot of MFI_normalized vs. antigen
+
+```{r}
+ggplot(abdata)+
+  aes(MFI_normalised, antigen)+
+  geom_boxplot()
+```
+
+## Focus on IgG only 
+
+```{r}
+igg <- abdata |> filter(isotype == "IgG")
+
+```
+
+>Q13. Complete the following code to make a summary boxplot of Ab titer levels (MFI) for all antigens:
+
+```{r}
+ggplot(igg) +
+  aes(MFI_normalised, antigen) +
+  geom_boxplot()
+
+```
+
+>Q. Is there any obvious differences between aP and wP folks?
+
+There is no clear difference at this level of detail for aP and wP 
+
+```{r}
+ggplot(igg) +
+  aes(MFI_normalised, antigen, col=infancy_vac) +
+  geom_boxplot()
+```
+What about over time - we can facet by `visit`:
+
+>Q14. What antigens show differences in the level of IgG antibody titers recognizing them over time? Why these and not others? To help address this question you can modify your simple boxplot code above to facet by visit (i.e. a proxy for the time of sample collection) and limit the x-axis to 0-75 MFI units.
+
+```{r}
+ggplot(igg) +
+  aes(MFI_normalised, antigen, col=infancy_vac) +
+  geom_boxplot() + 
+    xlim(c(0,45)) +
+  facet_wrap(vars(visit), nrow=2)
+```
+
+FIM2/3, PT, FHA, and PRN appear to show changes in IgG antibody levels over time. These are all components of the aP vaccine. The changes may reflect the development and subsequent waning of vaccine-induced antibody responses. Because immunity from the aP vaccine decreases over time, booster vaccinations (Tdap) are needed to help restore protective antibody levels. These changes suggest that antibody recognition of specific vaccine antigens varies over time.
+
+>Q15. Filter to pull out only two specific antigens for analysis and create a boxplot for each. You can chose any you like. Below I picked a “control” antigen (“OVA”, that is not in our vaccines) and a clear antigen of interest (“FIM2/3”, one of the key virulence factors produced by the bacterium B. pertussis).
+
+```{r}
+igg |>
+  filter(antigen %in% c("PT", "OVA")) |>
+  filter(visit %in% c(1:8)) |>
+  ggplot() +
+    aes(x=MFI_normalised, 
+        y=antigen,
+        col= infancy_vac) +
+  geom_boxplot() +
+  facet_wrap(vars(visit), nrow=2) 
+
+```
+I chose PT and OVA for my two specific antigens for analysis.
+
+>Q16. What do you notice about these two antigens time courses? What other antigens follow this trend of PT and why?
+
+PT shows an increase in IgG antibody levels over time, particularly at later visits. In contrast, OVA antibody levels remain relatively low and stable throughout the visits because OVA is not a component of the pertussis vaccine. Other pertussis antigens, such as FHA, PRN, and FIM2/3, may follow a similar pattern to PT because they are also vaccine components and can stimulate antigen-specific antibody responses following vaccination or booster exposure
+
+>Q17. Do you see any clear difference in aP vs. wP responses?
+
+There are some differences in IgG antibody responses between the aP and wP groups, but no dramatic separation between the two groups. Both groups show changes in antibody levels against PT over time, while OVA remains relatively low and stable. 
+
+
+```{r}
+abdata |> 
+  filter(dataset == "2021_dataset") |> 
+  filter(isotype == "IgG") |>
+  filter(antigen == "PT") |>
+  ggplot() +
+    aes(x=planned_day_relative_to_boost,
+        y=MFI_normalised,
+        col=infancy_vac,
+        group=subject_id) +
+    geom_point() +
+    geom_line() +
+    geom_vline(xintercept=0, linetype="dashed") +
+    geom_vline(xintercept=14, linetype="dashed") +
+  labs(title="2021 dataset IgG PT",
+       subtitle = "Dashed lines indicate day 0 (pre-boost) and 14 (apparent peak levels)")
+```
+```{r}
+url <- "https://www.cmi-pb.org/api/v2/rnaseq?versioned_ensembl_gene_id=eq.ENSG00000211896.7"
+
+rna <- read_json(url, simplifyVector = TRUE) 
+```
+
+```{r}
+ssrna <- inner_join(rna, meta)
+```
+
+>Q18. Make a plot of the time course of gene expression for IGHG1 gene (i.e. a plot of visit vs. tpm)
+
+```{r}
+ggplot(ssrna) +
+  aes(visit, tpm, group=subject_id) +
+  geom_point() +
+  geom_line(alpha=0.2)
+```
+
+>Q19.: Change your last plot to use x axis of planned_day_relative_to_boost and filter to include only days less than 100. What do you notice about the expression of this gene (i.e. when is it at it’s maximum level)?
+
+```{r}
+ggplot(ssrna |>
+         filter(planned_day_relative_to_boost < 100)) +
+  aes(planned_day_relative_to_boost, tpm, group = subject_id,  col = infancy_vac) +
+  geom_point() +
+  geom_line(alpha = 0.2)
+```
+Gene expression appears to peak approximately 7 days after the planned booster vaccination. This suggests that the gene is most highly expressed during the early immune response following vaccination. Expression then generally decreases over time, although there is considerable variation between individuals.
+
+>Q20. Does this pattern in time match the trend of antibody titer data? If not, why not? What peaks first gene expression or antibody levels?
+
+The patterns do not peak at the same time. Gene expression peaks earlier, approximately 7 days after the booster, while antibody levels increase later. This is because gene expression occurs as part of the early immune response to vaccination, whereas antibody production requires activation and differentiation of B cells into antibody-producing plasma cells. Therefore, gene expression peaks before antibody levels.
+
+
+
+
+
+
+
+
+
+
+
+
+
