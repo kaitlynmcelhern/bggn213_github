@@ -18,7 +18,7 @@ Class 11: [Alphafold](Class11/Class11)
 
 Class 12: [Transcriptomics](Class13/Class12)
 
-Class 15: [Unix](Class15/Class15)
+Class 15: [Unix](class15/class15)
 
 Class 16: TAL's class 
 
