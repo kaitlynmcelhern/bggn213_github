@@ -16,7 +16,7 @@ Class 10: [Halloween Candy Mini-Project](Class10/Class10)
 
 Class 11: [Alphafold](Class11/Class11)
 
-Class 12: [Transcriptomics](Class12/Class12)
+Class 12: [Transcriptomics](Class13/Class12)
 
 Class 15: [Unix](Class15/Class15)
 
