@@ -94,7 +94,7 @@ Let’s make a random di-nucleotide sequence
 sample(c("A", "C", "G", "T"), size=5, replace=TRUE)
 ```
 
-    [1] "T" "T" "A" "C" "A"
+    [1] "G" "T" "A" "T" "C"
 
 This is our working “snipet” of code that does what we want so lets make
 it a function.
@@ -109,14 +109,14 @@ generate_dna <- function(seqlength=25) {
 generate_dna(6)
 ```
 
-    [1] "T" "T" "G" "G" "A" "A"
+    [1] "G" "G" "A" "G" "T" "G"
 
 ``` r
 x <- generate_dna(6)
 x
 ```
 
-    [1] "A" "A" "G" "T" "G" "C"
+    [1] "G" "A" "A" "T" "G" "T"
 
 ### Optional format as switch
 
@@ -133,7 +133,7 @@ A base R function that might help us here is `paste()`
 paste(x, collapse='')
 ```
 
-    [1] "AAGTGC"
+    [1] "GAATGT"
 
 ``` r
 generate_dna <- function(seqlength=25) {
@@ -145,7 +145,7 @@ generate_dna <- function(seqlength=25) {
 generate_dna()
 ```
 
-    [1] "ACCGGGTACATAATCTTTATGCAGG"
+    [1] "TTGCATTCAAAAGCTGCCCGCTACG"
 
 We want to allow the user to pick the format, for this we can use a
 TRUE/FALSE kind of input argument …
@@ -199,7 +199,7 @@ x <- generate_dna(6)
 ```
 
     >len6
-    GGCGGC
+    ATTTTC
 
 > Q. Write a function called ‘generate_protein()’ that makes random
 > peptide sequences of a user specified length in FASTA format
@@ -227,7 +227,7 @@ x <- generate_protein()
 ```
 
     >len25
-    MPYAQHGYETWDYQHKKDQLYFATY
+    AALGEYHMVPPDNIVPLIISPIQLP
 
 > Q. Use our new ‘generate_protein()’ function to make a series of
 > random protein sequences ranging from 6 to 13 amino acids in length
@@ -237,56 +237,56 @@ x <- generate_protein(6)
 ```
 
     >len6
-    VDTWMI
+    CWVWDE
 
 ``` r
 x <- generate_protein(7)
 ```
 
     >len7
-    ENKTHCM
+    PHMEHAW
 
 ``` r
 x <- generate_protein(8)
 ```
 
     >len8
-    STPAIRIV
+    VCANMKMC
 
 ``` r
 x <- generate_protein(9)
 ```
 
     >len9
-    VCLTSFRIC
+    GWQAHDLQM
 
 ``` r
 x <- generate_protein(10)
 ```
 
     >len10
-    NCGSVVGSGV
+    SSEGDRPFRS
 
 ``` r
 x <- generate_protein(11)
 ```
 
     >len11
-    QQWTHCMLNIV
+    FGFLIEFNNDG
 
 ``` r
 x <- generate_protein(12)
 ```
 
     >len12
-    WPGCFMISEPHQ
+    HCLRPYQRSYEK
 
 ``` r
 x <- generate_protein(13)
 ```
 
     >len13
-    HWTKVNECRVMMY
+    IAKDVTCTWKIQH
 
 Another very R specific way to do this is with the ‘sapply()’ function:
 
@@ -295,24 +295,24 @@ sapply(6:13, generate_protein)
 ```
 
     >len6
-    YEFNVN
+    PWHVVW
     >len7
-    FVNYSGK
+    SGTSACS
     >len8
-    HPRELNYC
+    QQKQHGFV
     >len9
-    HCFHRAWVV
+    IFFYDGNWH
     >len10
-    RQYPWVRIEH
+    PQTKARAIGI
     >len11
-    WQPNTRVPYEL
+    TNNSVKAKHPC
     >len12
-    KHHMIKEYGYKI
+    GTLIFFQWFKCF
     >len13
-    WDAIQMYLPAYYM
+    GYVPPFLSWCVIL
 
-    [1] "YEFNVN"        "FVNYSGK"       "HPRELNYC"      "HCFHRAWVV"    
-    [5] "RQYPWVRIEH"    "WQPNTRVPYEL"   "KHHMIKEYGYKI"  "WDAIQMYLPAYYM"
+    [1] "PWHVVW"        "SGTSACS"       "QQKQHGFV"      "IFFYDGNWH"    
+    [5] "PQTKARAIGI"    "TNNSVKAKHPC"   "GTLIFFQWFKCF"  "GYVPPFLSWCVIL"
 
 > Q. Are these sequences unique in Nature. To test this we will BLASTp
 > all of them against the NR database.

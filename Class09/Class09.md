@@ -180,7 +180,7 @@ m <- nma(adk)
 ```
 
      Building Hessian...        Done in 0.01 seconds.
-     Diagonalizing Hessian...   Done in 0.194 seconds.
+     Diagonalizing Hessian...   Done in 0.21 seconds.
 
 ``` r
 plot(m)
