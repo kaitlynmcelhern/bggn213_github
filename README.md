@@ -8,7 +8,7 @@ Class 6: [R functions, CRAN and Bioconductor](Class06/Class06)
 
 Class 7: [Machine Learning pt. 1](Class07/Class07)
 
-Class 8: [Machine Learning pt.2] (Class08/Class08)
+Class 8: [Machine Learning pt.2](Class08/Class08)
 
 Class 9: [Structural Bioinformatics](Class09/Class09)]
 
