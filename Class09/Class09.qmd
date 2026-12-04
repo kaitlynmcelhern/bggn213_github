@@ -108,7 +108,7 @@ MK1 (1) and HOH (127) are the two non-protein residues
 2 protein chains (A and B)
 
 ```{r}
-library(bio3dview)
+#library(bio3dview)
 
 #view.pdb(hiv)
 ```

@@ -184,8 +184,5 @@ ggplot(data=gapminder) +
   aes(lifeExp, continent, fill=continent) +
   geom_boxplot()
 ```
-geom_col(gapminder)
-```{r}
-geom_col(gapminder)
-```
+
 
